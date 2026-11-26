@@ -1,13 +1,16 @@
 # oliver-paulus.com (www)
 
-Hauptseite von https://www.oliver-paulus.com. Alte, einfache Seite (HTML 4, jQuery-Nachladen von `k_content.txt`), kein Build-Schritt.
+Hauptseite von https://www.oliver-paulus.com. Alte, einfache Seite (HTML 4), kein Build-Schritt.
 Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
 
 ## Aufbau
 
 - `public/` – wird 1:1 als Website ausgeliefert (Caddy-Root). Alles hier ist öffentlich abrufbar.
-  - `index.html` – Startseite, lädt `k_content.txt` per `k_script.js`
-  - `k_content.txt` – Textinhalt der Startseite (HTML-Fragment)
+  - `index.html` – Startseite (seit 26.11.2026 die frühere `j_index1.html`): Grafik `x_start1.gif` („oliver-paulus.com“)
+    über der unsichtbaren Tabelle mit den nummerierten Einträgen. Enthält das AdSense-Meta-Tag `google-adsense-account`,
+    das nicht entfernt werden darf.
+  - `j_index1.html` – nur noch Weiterleitung auf `/` für alte Links und Lesezeichen
+  - Nicht mehr eingebunden: `k_content.txt` (versteckter schwarzer Text), `k_script.js` (jQuery), `x_start2.gif` („come in“)
   - `keepass/` – KeePass-Downloads inkl. `Oli.kdbx` (Passwortdatenbank, vom Nutzer bewusst öffentlich gemacht) und `index.html` (statische Dateiliste im Stil der früheren PHP-Verzeichnisliste; Größe und Datum sind feste Werte und müssen beim Austausch einer Datei von Hand angepasst werden)
 - `deploy/website-github-sync.sh` – Sync-Skript, läuft auf dem Server
 
