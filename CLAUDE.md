@@ -38,13 +38,14 @@ Wenn der Nutzer sagt „nach GitHub syncen/deployen“: Änderungen ansehen, com
 - **Kein PHP** (seit 16.11.2026): Der www-Block liefert nur statische Dateien aus `public/` mit `file_server`, ohne
   `php_fastcgi`. `index.html` wird für Verzeichnisse direkt ausgeliefert (Caddy-Standard), auch für `/keepass/`.
   `php-fpm` wird für die Website nicht gebraucht und muss nicht laufen.
+- **Kein Cache für HTML** (seit 26.11.2026): Im www-Block unter `root` stehen
+  ```
+  @html path / *.html */
+  header @html Cache-Control "no-cache"
+  ```
+  Browser fragen bei jeder HTML-Seite nach (unverändert → 304), Änderungen sind sofort sichtbar.
+  Grafiken und Downloads werden weiter normal zwischengespeichert.
 - Bei „library … not found“ nach `pkg install`: `pkg update && pkg upgrade` (Teil-Upgrade-Problem in Termux).
-
-## Offen
-
-- Caddyfile auf dem A21: den `php_fastcgi`-Block im www-Block entfernen, Caddy neu starten (siehe oben) und
-  `php-fpm` beenden, falls es noch läuft. Bis dahin funktioniert die Seite trotzdem, weil `try_files`
-  `index.html` vor `index.php` prüft.
 
 ## Hinweise
 
