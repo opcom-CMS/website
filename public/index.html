@@ -4,21 +4,110 @@
 <meta name="google-adsense-account" content="ca-pub-3256011055847408">
 <meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">
 
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>oliver-paulus.com</title>
+
+<style>
+  /* Hintergrundfilm: fuellt das Fenster, liegt hinter dem Inhalt */
+  #bgvideo {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    object-fit: cover;
+    z-index: 0;
+    background: #000;
+  }
+  /* Abdunkelung, damit die orange Schrift lesbar bleibt */
+  #bgshade { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,.25); z-index: 1; }
+  #content { position: relative; z-index: 2; }
+  #content font { text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.8); }
+  /* Milchglas-Flaeche hinter Logo und Tabelle */
+  #links {
+    padding: 22px 28px 18px;
+    border-radius: 16px;
+    background: rgba(0,0,0,.40);
+    -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.35);
+  }
+  #links img { filter: drop-shadow(0 1px 4px rgba(0,0,0,.8)); }
+  #links td { white-space: nowrap; }
+  /* Handy: schmalere Abstaende, damit nichts umbricht */
+  @media (max-width: 480px) {
+    #links { padding: 18px 16px 14px; }
+    #links td[width] { width: 14px; }
+    #links img { max-width: 100%; height: auto; }
+  }
+  /* Lautstaerke: Lautsprecher (stumm an/aus) und Schieberegler */
+  #sound {
+    position: fixed; right: 16px; bottom: 16px; z-index: 3;
+    display: none;
+    align-items: center; gap: 10px;
+    border-radius: 999px;
+    padding: 6px 16px 6px 8px;
+    background: rgba(0,0,0,.6);
+  }
+  #sound:hover { background: rgba(0,0,0,.8); }
+  #mute {
+    border: 0; background: none; cursor: pointer;
+    width: 32px; height: 32px; padding: 4px;
+    color: #ff6600; font-size: 20px; line-height: 1;
+  }
+  #vol {
+    -webkit-appearance: none; appearance: none;
+    width: 120px; height: 6px; margin: 0;
+    border-radius: 3px; outline: none; cursor: pointer;
+    background: linear-gradient(to right, #ff6600 var(--fill, 100%), rgba(255,255,255,.3) var(--fill, 100%));
+  }
+  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ff6600; border: 2px solid #fff; }
+  #vol::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #ff6600; border: 2px solid #fff; }
+  #vol::-moz-range-track { background: transparent; }
+  #vol:focus-visible { box-shadow: 0 0 0 2px #fff; }
+
+  /* Einstieg "come in": nur mit JavaScript sichtbar; der Klick darauf erlaubt dem Browser den Ton */
+  #gate {
+    display: none;
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 10;
+    background: #000;
+    border: 0; padding: 0; margin: 0;
+    cursor: pointer;
+    flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    transition: opacity .8s ease;
+  }
+  .js #gate { display: flex; }
+  #gate.gone { opacity: 0; pointer-events: none; }
+  #gate img { display: block; max-width: 90vw; height: auto; }
+  .js #content, .js #bgshade { opacity: 0; transition: opacity .8s ease .3s; }
+  .js.entered #content, .js.entered #bgshade { opacity: 1; }
+</style>
+<script type="text/javascript">document.documentElement.className += ' js';</script>
 
 </HEAD>
 
 <BODY bgcolor="#000000" scroll="no" text=#ffffff link=#ffffff vlink=#ffffff>
 
-<center>
+<video id="bgvideo" src="v_background.mp4" playsinline preload="auto" aria-hidden="true"></video>
+<div id="bgshade"></div>
+<div id="sound">
+  <button id="mute" type="button" aria-label="Ton aus">&#128266;</button>
+  <input id="vol" type="range" min="0" max="100" value="100" aria-label="Lautst&auml;rke">
+</div>
+
+<button id="gate" type="button" aria-label="come in">
+  <img src="x_start1.png" alt="oliver-paulus.com">
+  <img src="x_start2.gif" alt="come in">
+</button>
+
+<center id="content">
 
 <br>
 <br>
 
-<table border="0" cellspacing="0" cellpadding="0" valign="top">
+<table id="links" border="0" cellspacing="0" cellpadding="0" valign="top">
 
 <tr>
-    <td colspan=5 align="left"><img src="x_start1.gif" border=0 alt="oliver-paulus.com"></td>
+    <td colspan=5 align="left"><img src="x_start1.png" border=0 alt="oliver-paulus.com"></td>
 </tr>
 
 <tr><td colspan=5 height=40></td></tr>
@@ -130,6 +219,64 @@
 </table>
 
 </center>
+
+<script type="text/javascript">
+(function () {
+  var v = document.getElementById('bgvideo');
+  var box = document.getElementById('sound');
+  var mute = document.getElementById('mute');
+  var vol = document.getElementById('vol');
+  var gate = document.getElementById('gate');
+  if (!v || !v.play) return;
+
+  // Lautsprecher-Symbol und Regler an den Zustand des Films anpassen
+  function show() {
+    var level = v.muted ? 0 : Math.round(v.volume * 100);
+    vol.value = level;
+    vol.style.setProperty('--fill', level + '%');
+    mute.innerHTML = level === 0 ? '&#128263;' : (level < 50 ? '&#128265;' : '&#128266;');
+    mute.setAttribute('aria-label', level === 0 ? 'Ton an' : 'Ton aus');
+  }
+
+  mute.addEventListener('click', function () {
+    if (v.muted || v.volume === 0) {
+      v.muted = false;
+      if (v.volume === 0) v.volume = 0.5;
+    } else {
+      v.muted = true;
+    }
+  });
+  vol.addEventListener('input', function () {
+    var x = vol.value / 100;
+    v.volume = x;
+    v.muted = (x === 0);
+    show();
+  });
+  v.addEventListener('volumechange', show);
+
+  // iPhone/iPad erlauben keine Lautstaerke per Seite (nur Tasten am Geraet): dort nur den Lautsprecher zeigen
+  try { v.volume = 0.5; if (v.volume !== 0.5) vol.style.display = 'none'; v.volume = 1; } catch (e) { vol.style.display = 'none'; }
+
+  // "come in": Der Klick ist die Nutzeraktion, nach der Browser Ton erlauben.
+  // Film startet mit Ton, Einstieg blendet aus, Tabelle blendet ein.
+  gate.addEventListener('click', function () {
+    v.muted = false;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { v.muted = true; v.play(); });
+    gate.className = 'gone';
+    document.documentElement.className += ' entered';
+    box.style.display = 'flex';
+    show();
+    setTimeout(function () { gate.style.display = 'none'; }, 900);
+  });
+  // Film laeuft nur einmal. Danach auf ein Standbild 2 s vor Schluss zurueckspringen und anhalten,
+  // damit kein schwarzes Schlussbild (z. B. Ausblendung) stehen bleibt; die Lautstaerke verschwindet.
+  v.addEventListener('ended', function () {
+    box.style.display = 'none';
+    try { v.pause(); v.currentTime = Math.max(0, v.duration - 2); } catch (e) {}
+  });
+})();
+</script>
 
 </BODY>
 </HTML>

@@ -6,11 +6,19 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
 ## Aufbau
 
 - `public/` – wird 1:1 als Website ausgeliefert (Caddy-Root). Alles hier ist öffentlich abrufbar.
-  - `index.html` – Startseite (seit 26.11.2026 die frühere `j_index1.html`): Grafik `x_start1.gif` („oliver-paulus.com“)
-    über der unsichtbaren Tabelle mit den nummerierten Einträgen. Enthält das AdSense-Meta-Tag `google-adsense-account`,
-    das nicht entfernt werden darf.
+  - `index.html` – Startseite (seit 26.11.2026 die frühere `j_index1.html`). Enthält das AdSense-Meta-Tag
+    `google-adsense-account`, das nicht entfernt werden darf. Aufbau (seit 12.12.2026):
+    - Einstieg: schwarze Fläche mit `x_start1.png` („oliver-paulus.com“, transparente Fassung von `x_start1.gif`) und
+      `x_start2.gif` („come in“). Der Klick darauf startet `v_background.mp4` **mit Ton** – Browser erlauben Ton erst nach
+      einer Nutzeraktion, deshalb der Einstieg.
+    - Danach: Film als Vollbild-Hintergrund (läuft einmal, bleibt dann auf einem Standbild 2 s vor Schluss stehen),
+      Tabelle mit den Einträgen auf halbtransparenter Milchglas-Fläche, unten rechts Lautsprecher und Lautstärkeregler
+      (auf iPhone/iPad nur Lautsprecher, dort regelt Apple die Lautstärke nur über die Gerätetasten).
+    - Die E-Mail-Adresse steht nur verschlüsselt im Quelltext (XOR in JavaScript), nie im Klartext.
+  - `v_background.mp4` – Hintergrundfilm: H.264/AAC, 1280×720, ca. 22 s, ca. 19 MB. Neue Fassungen ebenfalls H.264 (nicht
+    HEVC) und möglichst unter 20 MB; GitHub lehnt Dateien über 100 MB ab.
   - `j_index1.html` – nur noch Weiterleitung auf `/` für alte Links und Lesezeichen
-  - Nicht mehr eingebunden: `k_content.txt` (versteckter schwarzer Text), `k_script.js` (jQuery), `x_start2.gif` („come in“)
+  - Nicht mehr eingebunden: `k_content.txt` (versteckter schwarzer Text), `k_script.js` (jQuery), `x_start1.gif`
   - `keepass/` – KeePass-Downloads inkl. `Oli.kdbx` (Passwortdatenbank, vom Nutzer bewusst öffentlich gemacht) und `index.html` (statische Dateiliste im Stil der früheren PHP-Verzeichnisliste; Größe und Datum sind feste Werte und müssen beim Austausch einer Datei von Hand angepasst werden)
 - `deploy/website-github-sync.sh` – Sync-Skript, läuft auf dem Server
 
