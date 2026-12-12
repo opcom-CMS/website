@@ -21,13 +21,11 @@
   #bgshade { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,.25); z-index: 1; }
   #content { position: relative; z-index: 2; }
   #content font { text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.8); }
-  /* Milchglas-Flaeche hinter Logo und Tabelle */
+  /* halbtransparente dunkle Flaeche hinter Logo und Tabelle (bewusst ohne Weichzeichner) */
   #links {
     padding: 22px 28px 18px;
     border-radius: 16px;
     background: rgba(0,0,0,.40);
-    -webkit-backdrop-filter: blur(4px);
-            backdrop-filter: blur(4px);
     box-shadow: 0 8px 32px rgba(0,0,0,.35);
   }
   #links img { filter: drop-shadow(0 1px 4px rgba(0,0,0,.8)); }
@@ -39,30 +37,33 @@
     #links img { max-width: 100%; height: auto; }
   }
   /* Lautstaerke: Lautsprecher (stumm an/aus) und Schieberegler */
+  /* dezent: ohne Hintergrund, halb durchsichtig, beim Darueberfahren deutlich */
   #sound {
-    position: fixed; right: 16px; bottom: 16px; z-index: 3;
+    position: fixed; right: 18px; bottom: 16px; z-index: 3;
     display: none;
-    align-items: center; gap: 10px;
-    border-radius: 999px;
-    padding: 6px 16px 6px 8px;
-    background: rgba(0,0,0,.6);
+    align-items: center; gap: 6px;
+    opacity: .55;
+    transition: opacity .3s ease;
   }
-  #sound:hover { background: rgba(0,0,0,.8); }
+  #sound:hover, #sound:focus-within { opacity: 1; }
   #mute {
     border: 0; background: none; cursor: pointer;
-    width: 32px; height: 32px; padding: 4px;
-    color: #ff6600; font-size: 20px; line-height: 1;
+    width: 24px; height: 24px; padding: 2px;
+    color: #fff;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.7));
   }
+  #mute svg { display: block; width: 20px; height: 20px; }
   #vol {
     -webkit-appearance: none; appearance: none;
-    width: 120px; height: 6px; margin: 0;
-    border-radius: 3px; outline: none; cursor: pointer;
-    background: linear-gradient(to right, #ff6600 var(--fill, 100%), rgba(255,255,255,.3) var(--fill, 100%));
+    width: 70px; height: 3px; margin: 0;
+    border-radius: 2px; outline: none; cursor: pointer;
+    background: linear-gradient(to right, #fff var(--fill, 100%), rgba(255,255,255,.35) var(--fill, 100%));
+    box-shadow: 0 1px 2px rgba(0,0,0,.5);
   }
-  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ff6600; border: 2px solid #fff; }
-  #vol::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #ff6600; border: 2px solid #fff; }
+  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 0; }
+  #vol::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 0; }
   #vol::-moz-range-track { background: transparent; }
-  #vol:focus-visible { box-shadow: 0 0 0 2px #fff; }
+  #vol:focus-visible { box-shadow: 0 0 0 2px #ff6600; }
 
   /* Einstieg "come in": nur mit JavaScript sichtbar; der Klick darauf erlaubt dem Browser den Ton */
   #gate {
@@ -78,7 +79,8 @@
   .js #gate { display: flex; }
   #gate.gone { opacity: 0; pointer-events: none; }
   #gate img { display: block; max-width: 90vw; height: auto; }
-  .js #content, .js #bgshade { opacity: 0; transition: opacity .8s ease .3s; }
+  /* Tabelle und Abdunkelung blenden erst nach ca. 5 s ein (Zeitpunkt im Skript), sanft ueber 1,5 s */
+  .js #content, .js #bgshade { opacity: 0; transition: opacity 1.5s ease; }
   .js.entered #content, .js.entered #bgshade { opacity: 1; }
 </style>
 <script type="text/javascript">document.documentElement.className += ' js';</script>
@@ -234,7 +236,12 @@
     var level = v.muted ? 0 : Math.round(v.volume * 100);
     vol.value = level;
     vol.style.setProperty('--fill', level + '%');
-    mute.innerHTML = level === 0 ? '&#128263;' : (level < 50 ? '&#128265;' : '&#128266;');
+    // schlichtes Lautsprecher-Symbol: mit Schallwellen oder durchgestrichen
+    var speaker = '<path d="M3 8h4l5-4v16l-5-4H3z" fill="currentColor"/>';
+    var waves = level === 0
+      ? '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      : '<path d="M15.5 9a4 4 0 0 1 0 6' + (level >= 50 ? 'M18 6.5a8 8 0 0 1 0 11' : '') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>';
+    mute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + speaker + waves + '</svg>';
     mute.setAttribute('aria-label', level === 0 ? 'Ton an' : 'Ton aus');
   }
 
@@ -258,13 +265,13 @@
   try { v.volume = 0.5; if (v.volume !== 0.5) vol.style.display = 'none'; v.volume = 1; } catch (e) { vol.style.display = 'none'; }
 
   // "come in": Der Klick ist die Nutzeraktion, nach der Browser Ton erlauben.
-  // Film startet mit Ton, Einstieg blendet aus, Tabelle blendet ein.
+  // Film startet mit Ton, Einstieg blendet aus; die Tabelle blendet erst nach ca. 5 s ein.
   gate.addEventListener('click', function () {
     v.muted = false;
     var p = v.play();
     if (p && p.catch) p.catch(function () { v.muted = true; v.play(); });
     gate.className = 'gone';
-    document.documentElement.className += ' entered';
+    setTimeout(function () { document.documentElement.className += ' entered'; }, 5000);
     box.style.display = 'flex';
     show();
     setTimeout(function () { gate.style.display = 'none'; }, 900);
