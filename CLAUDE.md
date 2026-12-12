@@ -8,7 +8,7 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
 - `public/` – wird 1:1 als Website ausgeliefert (Caddy-Root). Alles hier ist öffentlich abrufbar.
   - `index.html` – Startseite (seit 26.11.2026 die frühere `j_index1.html`). Enthält das AdSense-Meta-Tag
     `google-adsense-account`, das nicht entfernt werden darf. Aufbau (seit 12.12.2026):
-    - Einstieg: schwarze Fläche mit `x_start1.png` („oliver-paulus.com“, transparente Fassung von `x_start1.gif`) und
+    - Einstieg: schwarze Fläche mit `x_start1.png` („oliver-paulus.com“) und
       `x_start2.gif` („come in“). Der Klick darauf startet `v_background.mp4` **mit Ton** – Browser erlauben Ton erst nach
       einer Nutzeraktion, deshalb der Einstieg.
     - Danach: Film als Vollbild-Hintergrund (läuft einmal, bleibt dann auf einem Standbild 2 s vor Schluss stehen),
@@ -19,7 +19,6 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
   - `v_background.mp4` – Hintergrundfilm: H.264/AAC, 1280×720, ca. 27 MB. Neue Fassungen ebenfalls H.264 (nicht
     HEVC) und möglichst unter 30 MB; GitHub lehnt Dateien über 100 MB ab.
   - `j_index1.html` – nur noch Weiterleitung auf `/` für alte Links und Lesezeichen
-  - Nicht mehr eingebunden: `k_content.txt` (versteckter schwarzer Text), `k_script.js` (jQuery), `x_start1.gif`
   - `keepass/` – KeePass-Downloads inkl. `Oli.kdbx` (Passwortdatenbank, vom Nutzer bewusst öffentlich gemacht) und `index.html` (statische Dateiliste im Stil der früheren PHP-Verzeichnisliste; Größe und Datum sind feste Werte und müssen beim Austausch einer Datei von Hand angepasst werden)
 - `deploy/website-github-sync.sh` – Sync-Skript, läuft auf dem Server
 
@@ -39,7 +38,7 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
 
 1. Lokal ändern (Windows, `d:\Webpages\1_Webserver\Repository website oliver-paulus.com`)
 2. Commit + Push nach GitHub `opcom-CMS/website`, Branch `main`
-3. Der Server holt den Stand automatisch per `deploy/website-github-sync.sh` (`git pull --ff-only` nach `~/apps/website`). Kein Build, kein Neustart nötig.
+3. Der Server holt den Stand automatisch per `deploy/website-github-sync.sh` (`git fetch`, dann `git pull --ff-only` nach `~/apps/website`, nur Fast-Forward). Kein Build, kein Neustart nötig.
    Sofort auslösen auf dem Server: `bash ~/apps/website/deploy/website-github-sync.sh`
 
 Wenn der Nutzer sagt „nach GitHub syncen/deployen“: Änderungen ansehen, committen, pushen.
