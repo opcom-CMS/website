@@ -23,7 +23,19 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
   - `keepass/` – KeePass-Downloads inkl. `Oli.kdbx` (Passwortdatenbank, vom Nutzer bewusst öffentlich gemacht) und `index.html` (statische Dateiliste im Stil der früheren PHP-Verzeichnisliste; Größe und Datum sind feste Werte und müssen beim Austausch einer Datei von Hand angepasst werden)
 - `deploy/website-github-sync.sh` – Sync-Skript, läuft auf dem Server
 
-## Deployment
+## Deploy
+
+- Der A21 holt alle 5 Minuten per `git fetch` und `git merge --ff-only` den Branch `main` von GitHub. Er schreibt
+  nie zurück. Ein Deploy ist daher: committen und auf `main` pushen.
+- Wird auf einem anderen Branch gearbeitet (z. B. `changes_from_pc`), gehört zum Deploy auch, dass `main`
+  denselben Stand bekommt: Fast-Forward, kein Force-Push, kein Rebase eines bereits gepushten Verlaufs.
+- Abschluss jedes Deploys, ohne Nachfrage: `git status -sb` muss sauber sein (kein „ahead“, kein „behind“, keine
+  offenen Änderungen, kein vergessener Stash). Danach `git fetch` und prüfen, dass lokaler `HEAD` und
+  `origin/main` gleich sind. Am Ende den Commit-Hash melden, mit dem Satz „Der A21 holt ihn spätestens in
+  5 Minuten.“
+- Nicht auf den A21 warten und nichts am Server nachprüfen, außer der Nutzer bittet darum.
+
+## Deploy im Einzelnen
 
 1. Lokal ändern (Windows, `d:\Webpages\1_Webserver\Repository website oliver-paulus.com`)
 2. Commit + Push nach GitHub `opcom-CMS/website`, Branch `main`
