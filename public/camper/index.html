@@ -155,9 +155,29 @@
   }
   figcaption { margin-top: 10px; text-align: center; color: var(--muted); font-size: 15px; }
 
-  footer { text-align: center; padding-top: 8px; font-size: 14px; }
-  footer a { color: #fff; font-weight: bold; text-decoration: none; text-shadow: 0 1px 3px rgba(120,40,0,.45); }
-  footer a:hover { text-decoration: underline; }
+  /* Zeile unter dem Logo */
+  .meet {
+    margin: 24px 0 0;
+    text-align: center;
+    color: #fff;
+    font: bold 26px Arial, Helvetica, sans-serif;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  }
+  .meet + .player { margin-top: 18px; }
+
+  /* Einleitung ohne Rahmen: weisse Schrift direkt auf dem (oben dunklen) Himmel */
+  .player p.intro { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .player p.intro strong { color: #fff; }
+
+  /* Zurueck zur Hauptseite, oben links */
+  .back {
+    position: absolute; top: 14px; left: 16px; z-index: 2;
+    color: #fff; font-size: 14px; font-weight: bold; text-decoration: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6);
+    opacity: .85;
+  }
+  .back:hover, .back:focus-visible { opacity: 1; text-decoration: underline; }
+
 
   @media (prefers-reduced-motion: reduce) {
     .playing .bars i { animation: none; height: 12px; }
@@ -171,14 +191,16 @@
   <div class="layer dawn"></div><div class="layer dusk"></div><div class="layer noon"></div><div class="layer night"></div>
   <div class="rays"></div><div class="sun"></div>
 </div>
+<a class="back" href="/">&larr; oliver-paulus.com</a>
 <main>
 
   <div class="slogan">
     <img src="x_follow_the_sun.jpg" alt="for tomorrow may rain, so I'll follow the sun">
   </div>
 
+  <h1 class="meet">meet paul, my campervan, and its signature song</h1>
+
   <section class="player">
-    <p><span class="label">the signature song of my campervan <strong>&ldquo;paul&rdquo;</strong></span></p>
 
     <button class="play" id="play" type="button" aria-label="Play song">
       <span class="icon">
@@ -206,7 +228,6 @@
     <figcaption><span class="label">tomorrow may rain &ndash; so I&rsquo;ll follow the sun</span></figcaption>
   </figure>
 
-  <footer><a href="/">oliver-paulus.com</a></footer>
 
 </main>
 
@@ -276,7 +297,6 @@
   var p = song.play();
   if (p && p.catch) {
     p.catch(function () {
-      hint.textContent = 'tap anywhere to start the music';
       document.addEventListener('pointerdown', function first(e) {
         document.removeEventListener('pointerdown', first);
         if (!btn.contains(e.target) && song.paused) start();
