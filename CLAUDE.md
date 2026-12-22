@@ -46,7 +46,14 @@ Wenn der Nutzer sagt „nach GitHub syncen/deployen“: Änderungen ansehen, com
 ## Server (Samsung A21, Termux, ohne Root)
 
 - Webserver: **Caddy**, Konfiguration `~/opdepot-runtime/Caddyfile`
-  - Bedient mehrere Seiten: `www.oliver-paulus.com`, `depot.oliver-paulus.com` (op-Depot), `rom.oliver-paulus.com` (Verborgene Kleinode in Rom), dazu lokale Blöcke auf `127.0.0.1:8001` und `:8004`
+  - Bedient mehrere Seiten (Abgleich mit der Vorlage `deploy/notfall/konfig/runtime/Caddyfile` im op-Depot-Repo, Stand 22.12.2026):
+    - `www.oliver-paulus.com` – diese Website, statisch aus `~/apps/website/public`
+    - `depot.oliver-paulus.com` (op-Depot) – über den lokalen Block `127.0.0.1:8001` (Frontend), Backend `127.0.0.1:8002`
+    - `rom.oliver-paulus.com` (Verborgene Kleinode in Rom) – statisch aus `~/rom-runtime/web`, Backend `127.0.0.1:8003`
+    - `stammbaum.oliver-paulus.com` (op-FamilyTree) – statisch aus `~/familytree-runtime/web`, Backend `127.0.0.1:8005`
+    - lokal `127.0.0.1:8004` – diese Website noch einmal ohne HTTPS (gleiches `public/`, gleiche no-cache-Regel)
+  - Jede Subdomain hat zusätzlich einen `http://`-Block, der mit 308 auf `https://` umleitet.
+  - Alle öffentlichen Seiten schreiben in dasselbe Zugriffsprotokoll `~/opdepot-runtime/access.log`.
   - Ports 8080 (HTTP) / 8443 (HTTPS)
   - `admin off` → `caddy reload` funktioniert **nicht**. Neustart nötig:
     ```
