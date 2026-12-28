@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weitere Projekte (Beta) – oliver-paulus.com</title>
+
+<script>
+  /*
+   * PROJEKTE
+   * Jeder Eintrag erzeugt eine Karte, in der Reihenfolge der Liste.
+   * Neues Projekt: Vorlage kopieren, ausfüllen, mit Komma an die Liste anhängen.
+   *
+   *   {
+   *     name: "Name des Projekts",
+   *     status: "Beta",              // z. B. "Beta", "Idee", "pausiert"
+   *     beschreibung: "Ein bis drei Sätze, worum es geht.",
+   *     datum: "2026-12-28",         // Startdatum JJJJ-MM-TT
+   *     link: "https://..."          // optional; leer lassen ("") oder weglassen, dann kein Button
+   *   },
+   *
+   * Ist die Liste leer ([]), erscheint „Demnächst mehr“.
+   */
+  var PROJEKTE = [
+    {
+      name: "Beispielprojekt (Platzhalter)",
+      status: "Idee",
+      beschreibung: "Dies ist nur ein Platzhalter, damit man sieht, wie eine Karte aussieht. Er wird durch das erste echte Projekt ersetzt.",
+      datum: "2026-12-28",
+      link: ""
+    }
+  ];
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #ff6600;
+    line-height: 1.45;
+    padding: 32px 20px 48px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  .back { display: inline-block; margin-bottom: 28px; color: #ff6600; font-size: 15px; }
+  .back:hover { color: #fff; }
+
+  h1 { font-size: 32px; font-weight: bold; margin: 0 0 12px; }
+  .intro { color: #ffb380; font-size: 16px; margin: 0 0 32px; max-width: 620px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    border: 1px solid rgba(255,102,0,.35);
+    border-radius: 14px;
+    background: rgba(255,102,0,.06);
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .card h2 { font-size: 19px; margin: 0; }
+  .badge {
+    flex: none;
+    font-size: 12px; font-weight: bold; text-transform: lowercase;
+    padding: 3px 10px; border-radius: 999px;
+    border: 1px solid #ff6600; color: #ff6600;
+  }
+  .badge.beta { background: #ff6600; color: #000; }
+  .badge.pausiert { border-color: #888; color: #aaa; }
+  .card p { margin: 0; color: #ffd2b3; font-size: 15px; }
+  .meta { font-size: 13px; color: #b36b3d; }
+  .btn {
+    align-self: flex-start; margin-top: 4px;
+    color: #000; background: #ff6600; text-decoration: none; font-weight: bold;
+    padding: 7px 16px; border-radius: 8px; font-size: 14px;
+  }
+  .btn:hover { background: #ff8533; }
+  .empty { color: #ffb380; font-size: 17px; }
+
+  @media (max-width: 480px) {
+    body { padding: 22px 14px 36px; }
+    h1 { font-size: 26px; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">&larr; zurück zu oliver-paulus.com</a>
+
+  <h1>Weitere Projekte (Beta)</h1>
+  <p class="intro">Hier stelle ich Projekte vor, die ich gerade mit Claude Code ausprobiere.
+    Alles im Test – Funktionen können sich ändern oder wieder verschwinden.</p>
+
+  <div id="cards" class="cards"></div>
+  <noscript><p class="empty">Die Projektliste braucht JavaScript.</p></noscript>
+</div>
+
+<script>
+  (function () {
+    var box = document.getElementById('cards');
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+    // "2026-12-28" -> "28.12.2026"; anderes Format bleibt, wie es ist
+    function datum(d) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+      return m ? m[3] + '.' + m[2] + '.' + m[1] : (d || '');
+    }
+
+    if (!PROJEKTE.length) {
+      box.className = '';
+      box.appendChild(el('p', 'empty', 'Demnächst mehr'));
+      return;
+    }
+
+    PROJEKTE.forEach(function (p) {
+      var card = el('div', 'card');
+      var head = el('div', 'card-head');
+      head.appendChild(el('h2', '', p.name));
+      if (p.status) head.appendChild(el('span', 'badge ' + String(p.status).toLowerCase(), p.status));
+      card.appendChild(head);
+      if (p.beschreibung) card.appendChild(el('p', '', p.beschreibung));
+      if (p.datum) card.appendChild(el('div', 'meta', 'gestartet am ' + datum(p.datum)));
+      if (p.link) {
+        var a = el('a', 'btn', 'ansehen');
+        a.href = p.link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        card.appendChild(a);
+      }
+      box.appendChild(card);
+    });
+  })();
+</script>
+</body>
+</html>

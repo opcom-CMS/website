@@ -18,6 +18,11 @@ Rein statisch: kein PHP, keine Server-Logik. Neue Seiten nur als `.html`.
     - Die E-Mail-Adresse steht nur verschlüsselt im Quelltext (XOR in JavaScript), nie im Klartext.
   - `v_background.mp4` – Hintergrundfilm: H.264/AAC, 1280×720, ca. 27 MB. Neue Fassungen ebenfalls H.264 (nicht
     HEVC) und möglichst unter 30 MB; GitHub lehnt Dateien über 100 MB ab.
+  - `beta/index.html` – „Weitere Projekte (Beta)“ (seit 28.12.2026), verlinkt aus der Startseiten-Zeile
+    „weitere projekte (beta)“. Die Karten entstehen aus dem Array `PROJEKTE` oben in der Datei (`name`, `status`,
+    `beschreibung`, `datum` als JJJJ-MM-TT, `link` optional). Neues Projekt: Vorlage im Kommentar darüber
+    kopieren und anhängen. Leeres Array → „Demnächst mehr“. UTF-8, anders als die Startseite (ISO-8859-1, dort
+    Umlaute als `&uuml;` usw.).
   - `j_index1.html` – nur noch Weiterleitung auf `/` für alte Links und Lesezeichen
   - `keepass/` – KeePass-Downloads inkl. `Oli.kdbx` (Passwortdatenbank, vom Nutzer bewusst öffentlich gemacht) und `index.html` (statische Dateiliste im Stil der früheren PHP-Verzeichnisliste; Größe und Datum sind feste Werte und müssen beim Austausch einer Datei von Hand angepasst werden)
 - `deploy/website-github-sync.sh` – Sync-Skript, läuft auf dem Server
